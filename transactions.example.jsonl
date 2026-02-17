@@ -1,0 +1,8 @@
+{"date":"2026-01-15","account":"Bank-Current","merchant":"SUPERMARKET","amount":-45.32,"balance":null,"category":"Groceries","auto":true,"notes":"","confidence":0.95}
+{"date":"2026-01-16","account":"Bank-Credit","merchant":"ONLINE RETAILER","amount":-125.00,"balance":null,"category":"Shopping","auto":true,"notes":"","confidence":0.98}
+{"date":"2026-01-16","account":"Bank-Credit","merchant":"ONLINE RETAILER","amount":25.00,"balance":null,"category":"Shopping","auto":true,"notes":"Refund","confidence":0.98}
+{"date":"2026-01-17","account":"Bank-Current","merchant":"RIDE SHARE","amount":-12.50,"balance":null,"category":"Transport","auto":true,"notes":"","confidence":0.95}
+{"date":"2026-01-17","account":"Bank-Credit","merchant":"COFFEE SHOP","amount":-4.25,"balance":null,"category":"Dining & Takeaway","auto":true,"notes":"","confidence":0.90}
+{"date":"2026-01-20","account":"Bank-Current","merchant":"LANDLORD RENT","amount":-1200.00,"balance":null,"category":"Housing","auto":true,"notes":"","confidence":0.99}
+{"date":"2026-01-25","account":"Bank-Current","merchant":"FITNESS CLUB","amount":-50.00,"balance":null,"category":"Gym & Fitness","auto":true,"notes":"","confidence":0.95}
+{"date":"2026-01-30","account":"Bank-Current","merchant":"EMPLOYER","amount":3000.00,"balance":null,"category":"Income","auto":true,"notes":"Salary","confidence":0.99}

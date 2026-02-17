@@ -1,0 +1,51 @@
+{
+  "groups": {
+    "Housing": "Essential",
+    "Utilities": "Essential",
+    "Groceries": "Essential",
+    "Transport": "Essential",
+    "Insurance": "Essential",
+    "Healthcare": "Essential",
+    "Education": "Essential",
+    "Shopping": "Lifestyle",
+    "Dining & Takeaway": "Lifestyle",
+    "Entertainment": "Lifestyle",
+    "Travel & Holidays": "Lifestyle",
+    "Personal Care": "Lifestyle",
+    "Gym & Fitness": "Lifestyle",
+    "Hobbies": "Lifestyle",
+    "Miscellaneous": "Other",
+    "Income": "Financial",
+    "Transfers": "Financial",
+    "Savings & Investments": "Financial",
+    "Fees & Charges": "Financial"
+  },
+  "categoryBudgets": {
+    "Housing": 200,
+    "Groceries": 120,
+    "Transport": 80,
+    "Dining & Takeaway": 80,
+    "Shopping": 80,
+    "Gym & Fitness": 60,
+    "Education": 50,
+    "Travel & Holidays": 50,
+    "Entertainment": 40,
+    "Utilities": 30,
+    "Insurance": 30,
+    "Healthcare": 30,
+    "Hobbies": 30,
+    "Subscriptions": 20,
+    "Personal Care": 20,
+    "Gifts & Charity": 20,
+    "Miscellaneous": 20,
+    "Professional Services": 10,
+    "Fees & Charges": 5
+  },
+  "groupBudgets": {
+    "Essential": 500,
+    "Lifestyle": 350,
+    "Other": 150
+  },
+  "excludedCategories": ["Income", "Transfers", "Savings & Investments"],
+  "totalBudget": 1000
+}
