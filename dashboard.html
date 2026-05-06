@@ -426,34 +426,57 @@
                 byCategory[cat] = Math.abs(byCategory[cat]);
             });
             
-            const sorted = Object.entries(byCategory).sort((a, b) => b[1] - a[1]).slice(0, 10);
-            
+            const sorted = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
+            // Show all categories (no slice limit)
+            const displayed = sorted;
+
+            // Extended colour palette — enough for 25+ categories
+            const palette = [
+                '#FF6384','#36A2EB','#FFCE56','#4BC0C0','#9966FF',
+                '#FF9F40','#57C17B','#C9CBCF','#E8793A','#6C8EBF',
+                '#D4A5A5','#82B366','#DAE8FC','#F8CECC','#D5E8D4',
+                '#FFE6CC','#E1D5E7','#FFF2CC','#F5F5F5','#647687',
+                '#A9C4EB','#FFD966','#F4CCCC','#B6D7A8','#EA9999',
+                '#A2C4C9','#B4A7D6','#FFE599'
+            ];
+
             if (charts.category) charts.category.destroy();
             charts.category = new Chart(document.getElementById('categoryChart'), {
                 type: 'doughnut',
                 data: {
-                    labels: sorted.map(e => e[0]),
+                    labels: displayed.map(e => e[0]),
                     datasets: [{
-                        data: sorted.map(e => e[1]),
-                        backgroundColor: [
-                            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
-                            '#FF9F40', '#FF6384', '#C9CBCF', '#4BC0C0', '#FF6384'
-                        ]
+                        data: displayed.map(e => e[1]),
+                        backgroundColor: displayed.map((_, i) => palette[i % palette.length])
                     }]
                 },
                 options: {
                     responsive: true,
                     plugins: {
-                        legend: { 
+                        legend: {
                             position: 'right',
+                            labels: {
+                                // Compact labels so all fit: show name + amount
+                                generateLabels: chart => {
+                                    const data = chart.data;
+                                    return data.labels.map((label, i) => ({
+                                        text: label + '  ' + formatCurrency(data.datasets[0].data[i]),
+                                        fillStyle: data.datasets[0].backgroundColor[i],
+                                        strokeStyle: data.datasets[0].backgroundColor[i],
+                                        index: i,
+                                        hidden: false
+                                    }));
+                                },
+                                font: { size: 11 },
+                                padding: 6,
+                                boxWidth: 12
+                            },
                             onClick: (e, legendItem, legend) => {
                                 const category = legend.chart.data.labels[legendItem.index];
                                 if (activeFilters.category === category) {
-                                    // Second click - reset filter
                                     activeFilters.category = null;
                                     document.getElementById('categoryFilter').value = '';
                                 } else {
-                                    // First click - apply filter
                                     activeFilters.category = category;
                                     document.getElementById('categoryFilter').value = category;
                                 }
