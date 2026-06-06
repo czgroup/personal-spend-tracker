@@ -145,7 +145,7 @@
         <h1>💰 Personal Spend Tracker</h1>
         
         <div class="info" id="loadInfo">
-            <strong>📂 Load your data:</strong> Click "Load Transactions" and select <code>transactions.jsonl</code>. Optionally load <code>categories.json</code> for budget lines and category grouping.
+            <strong>📂 Load your data:</strong> Click "Load Transactions" and select <code>transactions.jsonl</code>. Optionally load <code>budgets.json</code> for budget lines and category grouping.
         </div>
 
         <div id="activeFiltersDisplay" style="display: none; background: #fff3cd; padding: 15px; border-radius: 4px; margin-bottom: 15px; border-left: 4px solid #ffc107;">
@@ -157,7 +157,7 @@
             <label for="fileInput" class="file-input">📁 Load Transactions</label>
             <input type="file" id="fileInput" accept=".jsonl,.json">
 
-            <label for="configInput" class="file-input" style="background: #28a745;">⚙️ Load Categories</label>
+            <label for="configInput" class="file-input" style="background: #28a745;">⚙️ Load Budget Config</label>
             <input type="file" id="configInput" accept=".json">
             
             <select id="monthFilter">
@@ -266,12 +266,13 @@
         let currentPage = 1;
         const rowsPerPage = 50;
 
-        // Config loaded from categories.json (empty defaults work without config)
+        // Config loaded from budgets.json (empty defaults work without config)
         let categoryGroups = {};
         let categoryBudgets = {};
         let groupBudgets = {};
-        let excludedCategories = ['Income', 'Transfers'];
+        let excludedCategories = ['Income', 'Transfers', 'Savings & Investments'];
         let totalBudget = null;
+        let lastLoadStats = null;
 
         function formatCurrency(amount) {
             return '£' + Math.abs(amount).toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -325,7 +326,12 @@
             const list = document.getElementById('filtersList');
             
             if (filters.length > 0) {
-                list.textContent = filters.join(' • ');
+                let detail = '';
+                if (month && lastLoadStats && lastLoadStats.months[month]) {
+                    const monthStats = lastLoadStats.months[month];
+                    detail = ` (${monthStats.count} loaded rows, ${monthStats.firstDate} to ${monthStats.lastDate})`;
+                }
+                list.textContent = filters.join(' • ') + detail;
                 display.style.display = 'block';
             } else {
                 display.style.display = 'none';
@@ -920,6 +926,26 @@
                     (a.merchant || '').localeCompare(b.merchant || '') ||
                     ((a.amount || 0) - (b.amount || 0))
                 );
+
+                const monthsSummary = {};
+                allTransactions.forEach(t => {
+                    const date = t.date || '';
+                    const month = date.substring(0, 7);
+                    if (!month) return;
+                    if (!monthsSummary[month]) {
+                        monthsSummary[month] = { count: 0, firstDate: date, lastDate: date };
+                    }
+                    monthsSummary[month].count += 1;
+                    if (date < monthsSummary[month].firstDate) monthsSummary[month].firstDate = date;
+                    if (date > monthsSummary[month].lastDate) monthsSummary[month].lastDate = date;
+                });
+                lastLoadStats = {
+                    fileName: file.name,
+                    bytes: file.size,
+                    lines: lines.length,
+                    transactions: allTransactions.length,
+                    months: monthsSummary
+                };
                 
                 console.log(`Loaded ${allTransactions.length} transactions from ${lines.length} lines (${file.size} bytes)`);
                 
@@ -978,12 +1004,18 @@
             }
         });
 
-        // Load categories config file
+        // Load budgets.json config file
         function loadConfig(file) {
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
                     const config = JSON.parse(e.target.result);
+                    const recognized = ['groups', 'categoryBudgets', 'groupBudgets', 'excludedCategories', 'totalBudget']
+                        .filter(key => Object.prototype.hasOwnProperty.call(config, key));
+                    if (recognized.length === 0) {
+                        alert('This does not look like budgets.json. Load the smaller budgets.json file, not categories.json.');
+                        return;
+                    }
                     if (config.groups) categoryGroups = config.groups;
                     if (config.categoryBudgets) categoryBudgets = config.categoryBudgets;
                     if (config.groupBudgets) groupBudgets = config.groupBudgets;
