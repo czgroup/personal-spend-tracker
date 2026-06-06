@@ -901,6 +901,7 @@
             reader.onload = function(e) {
                 const lines = e.target.result.split('\n').filter(l => l.trim());
                 allTransactions = [];
+                const parseErrors = [];
                 
                 // Parse with error handling
                 lines.forEach((line, idx) => {
@@ -908,15 +909,26 @@
                         const txn = JSON.parse(line);
                         allTransactions.push(txn);
                     } catch (err) {
+                        parseErrors.push(idx + 1);
                         console.error(`Error parsing line ${idx + 1}:`, line.substring(0, 100), err);
                     }
                 });
+
+                allTransactions.sort((a, b) =>
+                    (a.date || '').localeCompare(b.date || '') ||
+                    (a.account || '').localeCompare(b.account || '') ||
+                    (a.merchant || '').localeCompare(b.merchant || '') ||
+                    ((a.amount || 0) - (b.amount || 0))
+                );
                 
-                console.log(`Loaded ${allTransactions.length} transactions from ${lines.length} lines`);
+                console.log(`Loaded ${allTransactions.length} transactions from ${lines.length} lines (${file.size} bytes)`);
                 
                 // Update info banner
-                document.getElementById('loadInfo').innerHTML = 
-                    `<strong>✅ Loaded ${allTransactions.length} transactions</strong> — Use filters below to explore your data`;
+                const errorText = parseErrors.length
+                    ? ` — skipped ${parseErrors.length} bad line${parseErrors.length === 1 ? '' : 's'}`
+                    : '';
+                document.getElementById('loadInfo').innerHTML =
+                    `<strong>✅ Loaded ${allTransactions.length} transactions</strong> from ${lines.length} JSONL lines (${(file.size / 1024).toFixed(1)} KB)${errorText} — Use filters below to explore your data`;
                 
                 // Populate filters
                 const months = [...new Set(allTransactions.map(t => t.date.substring(0, 7)))].sort().reverse();
